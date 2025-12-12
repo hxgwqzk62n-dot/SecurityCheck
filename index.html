@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Check BitLocker & Antivirus Status</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #1e3a8a;
+      color: white;
+      padding: 40px 20px;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 2rem;
+    }
+    header p {
+      margin-top: 10px;
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+    .section {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    h2 {
+      color: #1e3a8a;
+      font-size: 1.5rem;
+      margin-bottom: 15px;
+    }
+    pre {
+      background: #111827;
+      color: #06b6d4;
+      padding: 20px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.9rem;
+    }
+    ol {
+      line-height: 1.6;
+    }
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: #e5e7eb;
+      color: #374151;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Check if BitLocker & Antivirus are Enabled</h1>
+  <p>Follow these simple steps to verify your computer’s security status.</p>
+</header>
+
+<section class="section">
+  <h2>Instructions</h2>
+  <ol>
+    <li>Press <strong>Start</strong>, type <strong>PowerShell</strong>.</li>
+    <li>Right‑click <strong>Windows PowerShell</strong> → choose <strong>Run as administrator</strong>.</li>
+    <li>Copy the script below and paste it into the PowerShell window.</li>
+    <li>Press <strong>Enter</strong> and read the results.</li>
+  </ol>
+</section>
+
+<section class="section">
+  <h2>PowerShell Script</h2>
+  <pre>
+Write-Host "===== Security Check: BitLocker & Antivirus =====" -ForegroundColor Cyan
+
+# --- BitLocker status (system drive C:) ---
+Write-Host "`n[1] Checking BitLocker status on drive C:..." -ForegroundColor Yellow
+try {
+    $bitlocker = Get-BitLockerVolume -MountPoint "C:" -ErrorAction Stop
+    if ($bitlocker.ProtectionStatus -eq "On") {
+        Write-Host "BitLocker: ENABLED on C:" -ForegroundColor Green
+    } else {
+        Write-Host "BitLocker: NOT ENABLED on C:" -ForegroundColor Red
+    }
+} catch {
+    Write-Host "BitLocker: Could not read status (BitLocker may not be available or you need admin rights)." -ForegroundColor DarkYellow
+}
+
+# --- Antivirus status ---
+Write-Host "`n[2] Checking antivirus status..." -ForegroundColor Yellow
+try {
+    $avProducts = Get-CimInstance -Namespace "root/SecurityCenter2" -ClassName "AntiVirusProduct"
+    if ($avProducts) {
+        foreach ($av in $avProducts) {
+            $name = $av.displayName
+            $state = $av.productState
+            Write-Host "Antivirus detected: $name (productState: $state)" -ForegroundColor Green
+        }
+    } else {
+        Write-Host "No antivirus product detected by Windows Security Center." -ForegroundColor Red
+    }
+} catch {
+    Write-Host "Could not read antivirus status. This check may require Windows 10/11 and sufficient permissions." -ForegroundColor DarkYellow
+}
+
+Write-Host "`n===== Check complete =====" -ForegroundColor Cyan
+Write-Host "If BitLocker is NOT enabled or no antivirus is detected, consider turning them on for better security." -ForegroundColor White
+  </pre>
+</section>
+
+<footer>
+  <p>© 2025 Security Check Tool • This page does not collect any personal data.</p>
+</footer>
+
+</body>
+</html>
